@@ -166,7 +166,40 @@ class BowlingGame:
         Returns:
             True if the game is complete, False otherwise
         """
-        return self.current_frame >= 10
+        # For games with strikes, we might have fewer than 20 rolls
+        # Perfect game has 12 rolls (10 strikes + 2 bonus)
+        
+        # If we have exactly 20 rolls, check if 10th frame needs a third roll
+        if len(self.rolls) == 20:
+            # Check if 10th frame needs a third roll (strike or spare)
+            if self.rolls[18] == 10:  # Strike in 10th frame
+                return False  # Need third roll
+            elif self.rolls[18] + self.rolls[19] == 10:  # Spare in 10th frame
+                return False  # Need third roll
+            else:  # Open frame in 10th frame
+                return True  # Game complete
+        
+        # If we have 21+ rolls, game is complete
+        if len(self.rolls) >= 21:
+            return True
+        
+        # For games with strikes, check if we have enough rolls
+        # Count frames by looking at the rolls
+        frames_completed = 0
+        roll_index = 0
+        
+        while roll_index < len(self.rolls) and frames_completed < 10:
+            if self.rolls[roll_index] == 10:  # Strike
+                frames_completed += 1
+                roll_index += 1
+            elif roll_index + 1 < len(self.rolls):  # Two rolls
+                frames_completed += 1
+                roll_index += 2
+            else:
+                break  # Not enough rolls for this frame
+        
+        # Game is complete if we've completed 10 frames
+        return frames_completed == 10
     
     def _is_strike(self, roll_index: int) -> bool:
         """
